@@ -172,6 +172,7 @@ static void cresize(int, int);
 static void xresize(int, int);
 static void xhints(void);
 static int xloadcolor(int, const char *, Color *);
+static void xloadalpha(void);
 static int xloadfont(Font *, FcPattern *);
 static int xloadsparefont(FcPattern *, int);
 static void xloadsparefonts(void);
@@ -324,7 +325,7 @@ changealpha(const Arg *arg)
 	alpha = clamp(alpha, 0.0, 1.0);
  	alphaUnfocus = clamp(alpha-alphaOffset, 0.0, 1.0);
 
-	xloadcols();
+	xloadalpha();
 	redraw();
 }
 
@@ -827,7 +828,7 @@ xloadcolor(int i, const char *name, Color *ncolor)
 	return XftColorAllocName(xw.dpy, xw.vis, xw.cmap, name, ncolor);
 }
 
-void
+static void
 xloadalpha(void)
 {
 	float const usedAlpha = focused ? alpha : alphaUnfocus;
@@ -1951,7 +1952,7 @@ focus(XEvent *ev)
 			ttywrite("\033[I", 3, 0);
 		if (!focused) {
 			focused = 1;
-			xloadcols();
+			xloadalpha();
 			tfulldirt();
 		}
 	} else {
@@ -1962,7 +1963,7 @@ focus(XEvent *ev)
 			ttywrite("\033[O", 3, 0);
 		if (focused) {
 			focused = 0;
-			xloadcols();
+			xloadalpha();
 			tfulldirt();
 		}
 	}
